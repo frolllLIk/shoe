@@ -23,3 +23,6 @@ config.ini
 # Р›РѕРіРё
 *.log
 backups/
+# отовая сборка для распространения
+ShoeStore-release/
+ShoeStore-release.zip

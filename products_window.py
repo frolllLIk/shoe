@@ -3,6 +3,7 @@ import tkinter as tk
 from tkinter import ttk
 from PIL import Image, ImageTk
 import os
+from resource_paths import get_resource_path, get_user_resource_path
 
 class ProductsWindow:
     def __init__(self, root, app):
@@ -49,7 +50,7 @@ class ProductsWindow:
         left_frame.pack(side='left', padx=10)
         
         try:
-            logo_path = "resources/Icon.png"
+            logo_path = get_resource_path("Icon.png")
             if os.path.exists(logo_path):
                 logo_img = Image.open(logo_path)
                 logo_img = logo_img.resize((40, 40), Image.Resampling.LANCZOS)
@@ -325,10 +326,26 @@ class ProductsWindow:
         
         try:
             img_path = None
-            if product.photo and os.path.exists(f"resources/{product.photo}"):
-                img_path = f"resources/{product.photo}"
-            elif os.path.exists("resources/picture.png"):
-                img_path = "resources/picture.png"
+
+            if product.photo:
+                photo_name = os.path.basename(product.photo)
+
+                user_photo = get_user_resource_path(photo_name)
+                bundled_photo = get_resource_path(photo_name)
+
+                if user_photo.exists():
+                    img_path = user_photo
+                elif bundled_photo.exists():
+                    img_path = bundled_photo
+
+            if img_path is None:
+                user_default = get_user_resource_path("picture.png")
+                bundled_default = get_resource_path("picture.png")
+
+                if user_default.exists():
+                    img_path = user_default
+                elif bundled_default.exists():
+                    img_path = bundled_default
             
             if img_path:
                 img = Image.open(img_path)

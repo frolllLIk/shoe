@@ -1,12 +1,21 @@
-import os
-from dotenv import load_dotenv
+import configparser
+from resource_paths import config_path
 
-load_dotenv()
+
+config = configparser.ConfigParser()
+config_file = config_path()
+
+if not config_file.exists():
+    raise FileNotFoundError(
+        f"Файл настроек не найден: {config_file}"
+    )
+
+config.read(config_file, encoding="utf-8")
 
 DB_CONFIG = {
-    'host': 'localhost',
-    'database': os.getenv('POSTGRES_DB'),
-    'user': os.getenv('POSTGRES_USER'),
-    'password': os.getenv('POSTGRES_PASSWORD'),
-    'port': os.getenv('POSTGRES_HOST_PORT', '5433')
+    "host": config.get("database", "host"),
+    "database": config.get("database", "name"),
+    "user": config.get("database", "user"),
+    "password": config.get("database", "password"),
+    "port": config.getint("database", "port")
 }
